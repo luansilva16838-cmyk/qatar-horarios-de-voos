@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qatar Airways PTFS | Horários de Voos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f1f3;color:#292129}
+header{background:#5c0638;color:white;text-align:center;padding:25px 12px}
+header h1{margin:0}
+nav{display:flex;justify-content:center;gap:10px;padding:15px;background:white;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:12px 18px;background:#5c0638;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#79094b}
+main{max-width:850px;margin:auto;padding:15px}
+.secao{background:white;padding:18px;border-radius:12px;margin-bottom:16px}
+h2{color:#5c0638;margin-top:0}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:7px;background:white}
+.voo{border:1px solid #ddd;border-left:5px solid #5c0638;padding:15px;border-radius:9px;margin:12px 0}
+.voo h3{color:#5c0638;margin-top:0}
+.status{color:#168044;font-weight:bold}
+.escondido{display:none}
+footer{text-align:center;color:#777;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🇶🇦 QATAR AIRWAYS</h1>
+<p>Horários de Voos — PTFS</p>
+<p>Fly Better ✈️</p>
+</header>
+
+<nav>
+<button onclick="mostrar('embarque')">🛫 Embarque</button>
+<button onclick="mostrar('pilotos')">👨‍✈️ Pilotos</button>
+</nav>
+
+<main>
+
+<section id="embarque" class="secao">
+<h2>🛫 Voos programados</h2>
+<label>Filtrar por mês</label>
+<select id="filtroMes" onchange="mostrarVoos()"></select>
+<div id="listaVoos"></div>
+</section>
+
+<section id="pilotos" class="secao escondido">
+<h2>👨‍✈️ Cadastro de voo</h2>
+
+<form id="formVoo">
+
+<label>Usuário do piloto no Roblox</label>
+<input id="piloto" placeholder="Nome do piloto" required>
+
+<label>Nome do avião</label>
+<input id="aviao" placeholder="Ex: Qatar Airways" required>
+
+<label>Modelo do avião</label>
+<input id="modelo" placeholder="Ex: Boeing 777" required>
+
+<label>Aeroporto de origem</label>
+<select id="origem" required></select>
+
+<label>Aeroporto de destino</label>
+<select id="destino" required></select>
+
+<label>Data do voo</label>
+<input type="date" id="data" min="2026-12-29" max="2027-12-31" required>
+
+<label>Horário de partida</label>
+<input type="time" id="partida" required>
+
+<label>Horário de chegada</label>
+<input type="time" id="chegada" required>
+
+<br><br>
+<button type="submit">Cadastrar voo</button>
+</form>
+</section>
+
+</main>
+
+<footer>
+Qatar Airways PTFS © 2026-2027
+</footer>
+
+<script>
+const ilhas = {
+"Izolirani":["Al Najaf","Izolirani Intl.","RAF Scampton"],
+"Sauthemptona":["Sauthemptona Airport"],
+"Skopelos":["Skopelos Airfield"],
+"Saint Barthélemy":["Saint Barthélemy","UFO Base"],
+"Grindavik":["Keflavik Intl.","Pingeyri Airport"],
+"Perth":["Lukla Airport","Perth Intl."],
+"Greater Rockford":["Air Base Garry","Boltic Airfield","Greater Rockford","Mellor Intl.","Training Centre"],
+"Cyprus":["Barra Airport","Henstridge Airfield","Larnaca Intl.","McConnell AFB","Paphos Intl."],
+"Orenji":["Bird Island Airfield","Saba Airport","Tokyo Intl."]
+};
+
+const ilhaDoAeroporto={};
+
+Object.entries(ilhas).forEach(([ilha,aeroportos])=>{
+ aeroportos.forEach(aeroporto=>{
+  ilhaDoAeroporto[aeroporto]=ilha;
+ });
+});
+
+const CHAVE_VOOS="qatarVoos";
+const CHAVE_CONTADOR="qatarProximoVoo";
+
+function carregarVoos(){
+ try{
+  return JSON.parse(localStorage.getItem(CHAVE_VOOS)) || [{
+   numero:"QR0001",
+   piloto:"Piloto de exemplo",
+   aviao:"Qatar Airways",
+   modelo:"Boeing 777",
+   origem:"Greater Rockford",
+   destino:"Tokyo Intl.",
+   data:"2026-12-29",
+   partida:"10:00",
+   chegada:"12:00"
+  }];
+ }catch(e){
+  return [];
+ }
+}
+
+let voos=carregarVoos();
+
+function salvarVoos(){
+ localStorage.setItem(CHAVE_VOOS,JSON.stringify(voos));
+}
+
+function mostrar(id){
+ document.getElementById("embarque").classList.toggle("escondido",id!=="embarque");
+ document.getElementById("pilotos").classList.toggle("escondido",id!=="pilotos");
+}
+
+function preencherAeroportos(){
+ ["origem","destino"].forEach(id=>{
+  const select=document.getElementById(id);
+  select.innerHTML='<option value="">Selecione um aeroporto</option>';
+
+  Object.entries(ilhas).forEach(([ilha,aeroportos])=>{
+   const grupo=document.createElement("optgroup");
+   grupo.label=ilha;
+
+   aeroportos.forEach(nome=>{
+    grupo.appendChild(new Option(nome,nome));
+   });
+
+   select.appendChild(grupo);
+  });
+ });
+}
+
+function preencherMeses(){
+ const select=document.getElementById("filtroMes");
+ select.innerHTML='<option value="todos">Todos os meses</option>';
+
+ for(let ano=2026;ano<=2027;ano++){
+  for(let mes=1;mes<=12;mes++){
+   if(ano===2026 && mes<12)continue;
+
+   const valor=ano+"-"+String(mes).padStart(2,"0");
+   const nome=new Date(ano,mes-1).toLocaleDateString("pt-BR",{
+    month:"long",year:"numeric"
+   });
+
+   select.add(new Option(nome,valor));
+  }
+ }
+}
+
+function mostrarVoos(){
+ const lista=document.getElementById("listaVoos");
+ const filtro=document.getElementById("filtroMes").value;
+
+ const filtrados=voos.filter(v=>
+  filtro==="todos" || v.data.startsWith(filtro)
+ );
+
+ if(!filtrados.length){
+  lista.innerHTML="<p>Nenhum voo cadastrado neste mês.</p>";
+  return;
+ }
+
+ lista.innerHTML=filtrados.map(v=>`
+ <div class="voo">
+  <h3>✈️ ${v.numero}</h3>
+  <p><b>Status:</b> <span class="status">PROGRAMADO</span></p>
+  <p><b>Piloto:</b> ${v.piloto}</p>
+  <p><b>Avião:</b> ${v.aviao}</p>
+  <p><b>Modelo:</b> ${v.modelo}</p>
+  <p><b>Origem:</b> ${v.origem} (${ilhaDoAeroporto[v.origem]||"Ilha"})</p>
+  <p><b>Destino:</b> ${v.destino} (${ilhaDoAeroporto[v.destino]||"Ilha"})</p>
+  <p><b>Data:</b> ${v.data.split("-").reverse().join("/")}</p>
+  <p><b>Partida:</b> ${v.partida}</p>
+  <p><b>Chegada:</b> ${v.chegada}</p>
+ </div>
+ `).join("");
+}
+
+document.getElementById("formVoo").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const data=document.getElementById("data").value;
+ const origem=document.getElementById("origem").value;
+ const destino=document.getElementById("destino").value;
+
+ if(data<"2026-12-29" || data>"2027-12-31"){
+  alert("A data deve estar entre 29/12/2026 e 31/12/2027.");
+  return;
+ }
+
+ if(origem===destino){
+  alert("Escolha aeroportos diferentes.");
+  return;
+ }
+
+ const usados=voos.map(v=>Number(v.numero.replace("QR",""))).filter(Number.isFinite);
+ const armazenado=Number(localStorage.getItem(CHAVE_CONTADOR)||2);
+ const proximo=Math.max(armazenado,...usados.map(n=>n+1),2);
+ const numero="QR"+String(proximo).padStart(4,"0");
+
+ const novoVoo={
+  numero,
+  piloto:document.getElementById("piloto").value,
+  aviao:document.getElementById("aviao").value,
+  modelo:document.getElementById("modelo").value,
+  origem,
+  destino,
+  data,
+  partida:document.getElementById("partida").value,
+  chegada:document.getElementById("chegada").value
+ };
+
+ voos.push(novoVoo);
+ salvarVoos();
+ localStorage.setItem(CHAVE_CONTADOR,String(proximo+1));
+
+ alert("Voo cadastrado! Número: "+numero);
+
+ this.reset();
+ mostrarVoos();
+ mostrar("embarque");
+});
+
+preencherAeroportos();
+preencherMeses();
+mostrarVoos();
+</script>
+
+</body>
+</html>
